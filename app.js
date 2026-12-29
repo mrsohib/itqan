@@ -99,7 +99,7 @@ function fillRange() {
   $("fromSel").innerHTML = opts(cur.from);
   $("toSel").innerHTML = opts(cur.to);
 }
-const pageMode = () => store.look === "fahd" && PAGES;
+const pageMode = () => store.look === "fahd" && PAGES && !kids;
 const PAGE_JUZ = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,29,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
 const JUZ_NAME = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون","الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
 function drawPages() {
@@ -411,8 +411,15 @@ function finish() {
   $("sheet").scrollIntoView({ behavior: "smooth", block: "nearest" });
   $("again").onclick = () => { drawText(); readyUI(); };
   if ($("nextB")) $("nextB").onclick = () => openRead(cur.s, cur.to + 1);
-  $("homeB").onclick = () => show("home");
+  $("homeB").onclick = () => show(kids ? "kids" : "home");
   readyUI();
+  if (kids) {
+    const sc = kidsScore(done, memo.length);
+    store.kids = store.kids || {};
+    if (done && (store.kids[cur.s] === undefined || sc > store.kids[cur.s])) store.kids[cur.s] = sc;
+    save();
+    celebrate(sc);
+  }
 }
 
 
@@ -466,15 +473,97 @@ function applyLang(l) {
 
 // ---------- التنقل ----------
 let curView = "home";
+// ---------- ركن الأطفال: جزء عمّ، درجة من ١٠، ونَجمة بتشجّع الطفل ----------
+let kids = false;
+const KCOL = 7;
+function kidsTheme(on) {
+  const h = document.documentElement;
+  if (on) { h.dataset.kids = "1"; delete h.dataset.look; }
+  else { delete h.dataset.kids; if (store.look) h.dataset.look = store.look; else delete h.dataset.look; }
+}
+function renderKids() {
+  if (!Q) return;
+  const best = store.kids || {};
+  const out = [];
+  for (let i = 78; i <= 114; i++) {
+    const b = best[i], st = b === undefined ? "" : "★".repeat(Math.round(b / 2)) + "☆".repeat(5 - Math.round(b / 2));
+    out.push(`<button class="kcard k${i % KCOL}" data-s="${i}"><b>${esc(SN(i))}</b><small>${t("سورة رقم", "Surah")} ${N(i)} · ${N(Q.surahs[i - 1].a.length)} ${t("آية", "ayat")}</small><span class="ks">${st}${b === undefined ? "" : " " + N(b) + "/" + N(10)}</span></button>`);
+  }
+  $("kgrid").innerHTML = out.join("");
+}
+function openKids(s) {
+  kids = true; kidsTheme(true); modeOverride = "read";
+  openRead(s, 1, Q.surahs[s - 1].a.length);
+}
+function kidsScore(done, memo) {
+  const total = cur.to - cur.from + 1;
+  if (!done) return 0;
+  return Math.max(0, Math.min(10, Math.round((10 * done) / total) - memo));
+}
+function speak(text) {
+  try {
+    const ss = window.speechSynthesis; if (!ss) return;
+    ss.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const want = EN() ? "en" : "ar";
+    const v = ss.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(want));
+    if (!v && want === "ar") return; // من غير صوت عربي على الجهاز، نكتفي بالكلام المكتوب والأصوات
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : "en-US"; u.rate = 0.95; u.pitch = 1.35;
+    ss.speak(u);
+  } catch {}
+}
+function chime(happy) {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const c = new C(), now = c.currentTime;
+    const notes = happy ? [523, 659, 784, 1047, 784, 1047] : [392, 440, 523];
+    notes.forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, now + i * 0.13); g.gain.linearRampToValueAtTime(0.18, now + i * 0.13 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.35);
+      o.connect(g).connect(c.destination); o.start(now + i * 0.13); o.stop(now + i * 0.13 + 0.4);
+    });
+    setTimeout(() => c.close(), 2000);
+  } catch {}
+}
+function celebrate(score) {
+  const P = $("party");
+  P.querySelectorAll(".balloon,.burst").forEach((x) => x.remove());
+  $("pScore").textContent = N(score) + " / " + N(10);
+  const on = Math.round(score / 2);
+  $("pStars").innerHTML = "★".repeat(on) + `<span class="off">${"★".repeat(5 - on)}</span>`;
+  const top = score >= 8, mid = score >= 5;
+  const msg = top ? t("ممتاز! أحسنت يا بطل", "Excellent! Well done, champion") : mid ? t("شاطر! كمّل كده وهتوصل للعشرة", "Good job! Keep going and you'll reach ten") : t("حاول تاني، إنت تقدر!", "Try again, you can do it!");
+  $("pMsg").textContent = msg;
+  $("pNext").hidden = cur.s >= 114;
+  if (mid) {
+    const cols = ["#7b5cff", "#ff5ca8", "#ff8a00", "#16a34a", "#0ea5e9", "#facc15", "#e11d48"];
+    for (let i = 0; i < (top ? 14 : 6); i++) {
+      const b = document.createElement("i"); b.className = "balloon";
+      b.style.left = Math.round(Math.random() * 92) + "%"; b.style.background = cols[i % cols.length];
+      b.style.animationDelay = (Math.random() * 1.2).toFixed(2) + "s"; P.appendChild(b);
+    }
+    for (let i = 0; i < (top ? 10 : 4); i++) {
+      const s = document.createElement("span"); s.className = "burst"; s.textContent = "★";
+      s.style.left = Math.round(10 + Math.random() * 80) + "%"; s.style.top = Math.round(10 + Math.random() * 60) + "%";
+      s.style.animationDelay = (Math.random() * 0.8).toFixed(2) + "s"; P.appendChild(s);
+    }
+  }
+  P.hidden = false;
+  chime(mid);
+  speak(top ? t("ممتاز، أحسنت!", "Excellent, well done!") : mid ? t("شاطر، كمّل كده!", "Good job, keep going!") : t("حاول تاني، إنت تقدر!", "Try again, you can do it!"));
+}
 // الاختبار العشوائي بيشتغل كاختبار حفظ من غير ما يغيّر الطريقة اللي القارئ اختارها
 let modeOverride = null;
 const MODE = () => modeOverride || store.mode;
-function subText() { const v = curView; $("sub").textContent = v === "home" ? t("اقرأ بصوتك، وإتقان يتابعك كلمة كلمة", "Recite aloud, and Itqan follows you word by word") : v === "find" ? t("دوّر على آية بصوتك", "Find an ayah by voice") : MODE() === "test" ? t("اختبار حفظ", "Memorization test") : t("قراءة وتصحيح", "Read and correct"); }
+function subText() { const v = curView; $("sub").textContent = v === "home" ? t("اقرأ بصوتك، وإتقان يتابعك كلمة كلمة", "Recite aloud, and Itqan follows you word by word") : v === "find" ? t("دوّر على آية بصوتك", "Find an ayah by voice") : v === "kids" || kids ? t("ركن الأطفال", "Kids corner") : MODE() === "test" ? t("اختبار حفظ", "Memorization test") : t("قراءة وتصحيح", "Read and correct"); }
 function show(v) {
   document.querySelectorAll(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
   $("back").hidden = v === "home";
   curView = v; subText();
-  if (v === "home") { modeOverride = null; if (mic) stopMic(); if (findMic) stopFind(); renderHome(); }
+  if (v === "home") { modeOverride = null; kids = false; kidsTheme(false); if (mic) stopMic(); if (findMic) stopFind(); renderHome(); }
+  if (v === "kids") { kids = true; kidsTheme(true); if (mic) stopMic(); $("party").hidden = true; renderKids(); }
   window.scrollTo(0, 0);
   if (v === "read") requestAnimationFrame(fitPages);
 }
@@ -484,12 +573,12 @@ function show(v) {
   const applyLook = (v) => { if (v) document.documentElement.dataset.look = v; else delete document.documentElement.dataset.look; };
   if (!LOOKS.includes(store.look || "")) store.look = "";
   applyLook(store.look); $("lookSel").value = store.look || "";
-  $("lookSel").onchange = (e) => { store.look = LOOKS.includes(e.target.value) ? e.target.value : ""; applyLook(store.look); save(); if ($("v-read").classList.contains("on") && !mic) drawText(); };
+  $("lookSel").onchange = (e) => { store.look = LOOKS.includes(e.target.value) ? e.target.value : ""; applyLook(store.look); if (kids) kidsTheme(true); save(); if ($("v-read").classList.contains("on") && !mic) drawText(); };
   applyLang(store.lang === "en" ? "en" : "ar");
   $("langBtn").onclick = () => {
     store.lang = EN() ? "ar" : "en"; save(); applyLang(store.lang);
     if (!Q) return;
-    renderHome(); renderList($("search").value);
+    renderHome(); renderList($("search").value); if ($("v-kids").classList.contains("on")) renderKids();
     if ($("v-read").classList.contains("on")) { fillRange(); if (!mic) { const hadSheet = !$("sheet").hidden; drawText(); if (engine) readyUI(); if (hadSheet) $("sheet").hidden = true; } }
   };
   $("goalSel").value = String(store.goal);
@@ -499,7 +588,13 @@ function show(v) {
   $("go").onclick = () => openRead(store.last.s, store.last.a);
   $("list").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) openRead(+b.dataset.s, 1); };
   $("search").oninput = (e) => renderList(e.target.value);
-  $("back").onclick = () => show("home");
+  $("back").onclick = () => show(kids && curView === "read" ? "kids" : "home");
+  $("kidsBtn").onclick = () => { if (Q) show("kids"); };
+  $("kgrid").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) openKids(+b.dataset.s); };
+  $("pAgain").onclick = () => { $("party").hidden = true; drawText(); readyUI(); };
+  $("pNext").onclick = () => { $("party").hidden = true; if (cur.s < 114) openKids(cur.s + 1); };
+  $("pList").onclick = () => show("kids");
+  if (window.speechSynthesis) speechSynthesis.getVoices();
   $("fromSel").onchange = (e) => { cur.from = +e.target.value; if (cur.to < cur.from) cur.to = cur.from; fillRange(); drawText(); };
   $("toSel").onchange = (e) => { cur.to = +e.target.value; if (cur.to < cur.from) cur.from = cur.to; fillRange(); drawText(); };
   $("mic").onclick = toggleMic;

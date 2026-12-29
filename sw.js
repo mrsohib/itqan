@@ -1,6 +1,6 @@
 // إتقان: بيحفظ ملفات الموقع على الجهاز عشان يفتح من غير نت بعد أول مرة.
 // ملفات نموذج الصوت الكبيرة بيحفظها المحرك نفسه، فمش بنكررها هنا.
-const V = "itqan-v1";
+const V = "itqan-v2";
 const SHELL = ["./", "index.html", "app.js", "quran.json", "pages.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
