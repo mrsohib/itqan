@@ -510,7 +510,7 @@ function show(v) {
   $("find").onclick = () => { show("find"); ensureEngine(); };
   $("findMic").onclick = toggleFind;
   const peekOn = () => $("mushaf").classList.add("peeking"), peekOff = () => $("mushaf").classList.remove("peeking");
-  $("peek").onpointerdown = peekOn; $("peek").onpointerup = peekOff; $("peek").onpointerleave = peekOff;
+  $("peek").onpointerdown = (e) => { e.preventDefault(); peekOn(); }; $("peek").onpointerup = peekOff; $("peek").onpointerleave = peekOff; $("peek").onpointercancel = peekOff; $("peek").oncontextmenu = (e) => e.preventDefault();
   $("peek").onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); peekOn(); setTimeout(peekOff, 2500); } };
   $("uplBtn").onclick = () => $("upl").click();
   $("upl").onchange = (e) => { fromFile(e.target.files[0]); e.target.value = ""; };

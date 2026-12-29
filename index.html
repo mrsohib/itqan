@@ -55,7 +55,7 @@
 .weak{margin-top:12px}
 .weak button{display:flex;justify-content:space-between;width:100%;gap:10px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);min-height:48px;text-align:start;padding:6px 2px}
 .weak button span:last-child{color:var(--err);flex:none}
-.peek{min-height:44px;padding:0 12px;font-size:15px}
+.peek{min-height:44px;padding:0 12px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .peeking .w:not(.ok){color:var(--mute)!important;background:none!important;box-shadow:none!important}
 .ln>*{flex:none}
 .text.pages{line-height:2.3}
@@ -156,6 +156,7 @@ header .lang{background:transparent;border:1px solid rgba(246,239,220,.4);color:
 .sname:empty{display:none!important}
 footer .sadaqa{text-align:center;margin:18px 0 0;font-size:17px;color:var(--gold);letter-spacing:0}
 footer .sadaqa span{margin:0 6px}
+:root[data-look=fahd] .an,:root[data-look=fahd] .pn{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
 @media (max-width:600px){.dock .in{flex-wrap:wrap;gap:10px 12px}.mic{width:64px;height:64px}.st{flex:1 1 calc(100% - 80px);min-width:0}.st b{font-size:15px}.st span{font-size:13px}.peek,.upl{flex:1 1 auto}}
 @media (max-width:520px){header .row{flex-wrap:wrap;gap:8px 10px}header .row>div:first-child{flex:1 1 100%!important}header h1{font-size:28px}.look select{max-width:52vw}}
 </style>
