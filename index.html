@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d3b2a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إتقان</title>
 <meta name="claude:search" content="إتقان أبليكيشن مجاني لتصحيح تلاوة القرآن الكريم بالصوت، برواية حفص وبالرسم العثماني لمصحف المدينة. القارئ يختار سورة ويقرأ بصوته، والأبليكيشن يتابعه كلمة كلمة ويعلّم على الكلمة الغلط أو الناقصة وعلى ملاحظات التجويد. فيه اختبار حفظ بإخفاء الآيات وورد يومي ومتابعة للتقدم، بشكل صفحة مصحف هادية بلون أخضر غامق وذهبي.">
@@ -149,9 +153,11 @@ footer details summary{cursor:pointer;min-height:44px;display:flex;align-items:c
 [dir=ltr] .pop button{float:right}
 header .lang{background:transparent;border:1px solid rgba(246,239,220,.4);color:inherit;border-radius:10px;min-height:44px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
 .arn{display:block;font-family:"Hafs";font-size:1.05em;opacity:.8;line-height:1.5}
-.sname:empty{display:none}
+.sname:empty{display:none!important}
 footer .sadaqa{text-align:center;margin:18px 0 0;font-size:17px;color:var(--gold);letter-spacing:0}
 footer .sadaqa span{margin:0 6px}
+@media (max-width:600px){.dock .in{flex-wrap:wrap;gap:10px 12px}.mic{width:64px;height:64px}.st{flex:1 1 calc(100% - 80px);min-width:0}.st b{font-size:15px}.st span{font-size:13px}.peek,.upl{flex:1 1 auto}}
+@media (max-width:520px){header .row{flex-wrap:wrap;gap:8px 10px}header .row>div:first-child{flex:1 1 100%!important}header h1{font-size:28px}.look select{max-width:52vw}}
 </style>
 </head>
 <body>

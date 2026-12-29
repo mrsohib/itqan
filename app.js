@@ -457,6 +457,7 @@ function applyLang(l) {
   document.querySelectorAll("[data-en-label]").forEach((el) => { if (el.dataset.arLabel === undefined) el.dataset.arLabel = el.label; el.label = EN() ? el.dataset.enLabel : el.dataset.arLabel; });
   $("goalSel").innerHTML = [3, 5, 7, 10, 15, 20, 30, 50].map((n) => `<option value="${n}">${N(n)}</option>`).join("");
   $("goalSel").value = String(store.goal);
+  $("sToday").textContent = N(store.days[today()] || 0); $("sStreak").textContent = N(streak()); $("sTotal").textContent = N(store.total);
   $("langBtn").textContent = EN() ? "عربي" : "English";
   $("langBtn").setAttribute("aria-label", EN() ? "غيّر اللغة للعربي" : "Switch to English");
   document.title = t("إتقان", "Itqan");
@@ -522,5 +523,8 @@ function show(v) {
     $("pop").classList.add("on");
   };
   $("popX").onclick = () => $("pop").classList.remove("on");
+  // نسخة GitHub بس: يتسطّب على الموبايل ويشتغل من غير نت بعد أول فتحة
+  const PWA = true;
+  if (PWA && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch((e) => console.error(e));
   loadQuran().then(() => { renderHome(); renderList(); }).catch(() => { $("wnext").textContent = t("المصحف ما اتحمّلش، افتح الصفحة تاني", "The mushaf didn't load. Open the page again"); });
 }

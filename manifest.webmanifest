@@ -1,0 +1,16 @@
+{
+  "name": "إتقان: تصحيح تلاوة القرآن الكريم",
+  "short_name": "إتقان",
+  "description": "اقرأ بصوتك، وإتقان يتابعك كلمة كلمة. Recite aloud, and Itqan follows you word by word.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebe3cf",
+  "theme_color": "#1d3b2a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
