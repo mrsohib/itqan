@@ -193,7 +193,7 @@ function finishDraw() {
   wordEls = {};
   $("text").querySelectorAll(".w[data-a]").forEach((el) => { wordEls[el.dataset.a + ":" + el.dataset.k] = el; });
   heard = new Set(); mistakes = new Map();
-  $("mushaf").classList.toggle("hide", store.mode === "test");
+  $("mushaf").classList.toggle("hide", MODE() === "test");
   $("sheet").hidden = true;
 }
 const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -274,8 +274,8 @@ function ensureEngine() {
 function readyUI() {
   $("mic").disabled = false; $("findMic").disabled = false;
   if ($("v-find").classList.contains("on")) { $("findT").textContent = t("دوس على المايك واقرأ آية أو اتنين، وإتقان هيعرف هي فين ويفتحهالك.", "Tap the mic and recite an ayah or two, and Itqan will find where it is and open it."); return; }
-  $("peek").hidden = store.mode !== "test";
-  setStatus(t("دوس على المايك وابدأ القراءة", "Tap the mic and start reciting"), store.mode === "test" ? t("الآيات مخفية، وكل كلمة تقولها صح هتظهر بالأخضر، والغلط هيفضل مخفي", "The ayat are hidden. Each word you say correctly shows in green, and mistakes stay hidden") : t("اقرأ من أول الآية اللي قدامك", "Recite from the start of the ayah in front of you"));
+  $("peek").hidden = MODE() !== "test";
+  setStatus(t("دوس على المايك وابدأ القراءة", "Tap the mic and start reciting"), MODE() === "test" ? t("الآيات مخفية، وكل كلمة تقولها صح هتظهر بالأخضر، والغلط هيفضل مخفي", "The ayat are hidden. Each word you say correctly shows in green, and mistakes stay hidden") : t("اقرأ من أول الآية اللي قدامك", "Recite from the start of the ayah in front of you"));
 }
 
 function startSession() {
@@ -466,12 +466,15 @@ function applyLang(l) {
 
 // ---------- التنقل ----------
 let curView = "home";
-function subText() { const v = curView; $("sub").textContent = v === "home" ? t("اقرأ بصوتك، وإتقان يتابعك كلمة كلمة", "Recite aloud, and Itqan follows you word by word") : v === "find" ? t("دوّر على آية بصوتك", "Find an ayah by voice") : store.mode === "test" ? t("اختبار حفظ", "Memorization test") : t("قراءة وتصحيح", "Read and correct"); }
+// الاختبار العشوائي بيشتغل كاختبار حفظ من غير ما يغيّر الطريقة اللي القارئ اختارها
+let modeOverride = null;
+const MODE = () => modeOverride || store.mode;
+function subText() { const v = curView; $("sub").textContent = v === "home" ? t("اقرأ بصوتك، وإتقان يتابعك كلمة كلمة", "Recite aloud, and Itqan follows you word by word") : v === "find" ? t("دوّر على آية بصوتك", "Find an ayah by voice") : MODE() === "test" ? t("اختبار حفظ", "Memorization test") : t("قراءة وتصحيح", "Read and correct"); }
 function show(v) {
   document.querySelectorAll(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
   $("back").hidden = v === "home";
   curView = v; subText();
-  if (v === "home") { if (mic) stopMic(); if (findMic) stopFind(); renderHome(); }
+  if (v === "home") { modeOverride = null; if (mic) stopMic(); if (findMic) stopFind(); renderHome(); }
   window.scrollTo(0, 0);
   if (v === "read") requestAnimationFrame(fitPages);
 }
@@ -504,7 +507,7 @@ function show(v) {
   $("rnd").onclick = () => {
     const pool = (store.seen && store.seen.length) ? store.seen : [store.last.s];
     const sr = pool[Math.floor(Math.random() * pool.length)], n = Q.surahs[sr - 1].a.length;
-    store.mode = "test"; save();
+    modeOverride = "test";
     openRead(sr, 1 + Math.floor(Math.random() * n), Math.min(store.goal, 5));
   };
   $("find").onclick = () => { show("find"); ensureEngine(); };
