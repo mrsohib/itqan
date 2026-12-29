@@ -146,83 +146,90 @@ h3{font-size:18px;margin:22px 0 10px}
 .note{font-size:13px;color:var(--mute)}
 footer{max-width:860px;margin:10px auto 30px;padding:0 16px;font-size:12px;color:var(--mute)}
 footer details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+[dir=ltr] .pop button{float:right}
+header .lang{background:transparent;border:1px solid rgba(246,239,220,.4);color:inherit;border-radius:10px;min-height:44px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.arn{font-family:"Hafs";font-size:1.05em;opacity:.8}
+footer .sadaqa{text-align:center;margin:18px 0 0;font-size:17px;color:var(--gold);letter-spacing:0}
+footer .sadaqa span{margin:0 6px}
 </style>
 </head>
 <body>
 <header><div class="row">
-<div style="flex:1"><h1>إتقان</h1><p id="sub">اقرأ بصوتك، وإتقان يتابعك كلمة كلمة</p></div>
-<label class="look"><span>الشكل</span><select id="lookSel">
-<option value="">تلقائي</option>
-<optgroup label="شكل مصحف"><option value="fahd">مصحف الملك فهد</option><option value="madina">مصحف المدينة</option></optgroup>
-<optgroup label="ألوان"><option value="olive">زيتوني</option><option value="ink">رمادي حبر</option><option value="wine">عنّابي</option><option value="sand">رملي</option><option value="night">ليلي</option></optgroup>
+<div style="flex:1"><h1 data-en="Itqan">إتقان</h1><p id="sub">اقرأ بصوتك، وإتقان يتابعك كلمة كلمة</p></div>
+<button class="lang" id="langBtn" type="button">English</button>
+<label class="look"><span data-en="Look">الشكل</span><select id="lookSel">
+<option value="" data-en="Default">تلقائي</option>
+<optgroup label="شكل مصحف" data-en-label="Mushaf style"><option value="fahd" data-en="King Fahd Mushaf">مصحف الملك فهد</option><option value="madina" data-en="Madinah Mushaf">مصحف المدينة</option></optgroup>
+<optgroup label="ألوان" data-en-label="Colours"><option value="olive" data-en="Olive">زيتوني</option><option value="ink" data-en="Ink grey">رمادي حبر</option><option value="wine" data-en="Burgundy">عنّابي</option><option value="sand" data-en="Sand">رملي</option><option value="night" data-en="Night">ليلي</option></optgroup>
 </select></label>
-<button class="back" id="back" hidden>رجوع</button>
+<button class="back" id="back" hidden data-en="Back">رجوع</button>
 </div></header>
 
 <main>
 <section class="view on" id="v-home">
 <div class="card wird">
-<h2>وردك النهارده</h2>
+<h2 data-en="Today&#39;s portion">وردك النهارده</h2>
 <p class="next" id="wnext">…</p>
 <div class="bar"><i id="wbar"></i></div>
 <div class="stats">
-<div class="stat"><b id="sToday">٠</b><span>آية النهارده</span></div>
-<div class="stat"><b id="sStreak">٠</b><span>يوم ورا بعض</span></div>
-<div class="stat"><b id="sTotal">٠</b><span>آية كلها</span></div>
+<div class="stat"><b id="sToday">٠</b><span data-en="ayat today">آية النهارده</span></div>
+<div class="stat"><b id="sStreak">٠</b><span data-en="days in a row">يوم ورا بعض</span></div>
+<div class="stat"><b id="sTotal">٠</b><span data-en="ayat in total">آية كلها</span></div>
 </div>
-<button class="btn main" id="go">كمّل وردك</button>
-<div class="modes" role="group" aria-label="طريقة القراءة">
-<button id="mRead" aria-pressed="true">قراءة وتصحيح<small>الآيات قدامك</small></button>
-<button id="mTest" aria-pressed="false">اختبار حفظ<small>الكلمة تظهر بالأخضر لما تقولها صح</small></button>
+<button class="btn main" id="go" data-en="Continue my portion">كمّل وردك</button>
+<div class="modes" role="group" aria-label="طريقة القراءة" data-en-aria="Reading mode">
+<button id="mRead" aria-pressed="true" data-en="Read and correct&lt;small&gt;The ayat are in front of you&lt;/small&gt;">قراءة وتصحيح<small>الآيات قدامك</small></button>
+<button id="mTest" aria-pressed="false" data-en="Memorization test&lt;small&gt;A word shows in green when you say it right&lt;/small&gt;">اختبار حفظ<small>الكلمة تظهر بالأخضر لما تقولها صح</small></button>
 </div>
-<div class="goal"><label for="goalSel">وردي كل يوم</label>
-<select id="goalSel"></select><span>آية</span></div>
+<div class="goal"><label for="goalSel" data-en="My daily portion">وردي كل يوم</label>
+<select id="goalSel"></select><span data-en="ayat">آية</span></div>
 </div>
 <div class="tools">
-<button class="btn alt" id="rnd">اختبار عشوائي</button>
-<button class="btn alt" id="find">دوّر على آية بصوتك</button>
+<button class="btn alt" id="rnd" data-en="Random test">اختبار عشوائي</button>
+<button class="btn alt" id="find" data-en="Find an ayah by voice">دوّر على آية بصوتك</button>
 </div>
-<div class="card weak" id="weak" hidden><h3 style="margin-top:0">أماكن محتاجة مراجعة</h3><div id="weakList"></div></div>
-<h3>أو اختار سورة</h3>
-<input id="search" type="search" placeholder="اكتب اسم السورة أو رقمها" autocomplete="off">
+<div class="card weak" id="weak" hidden><h3 style="margin-top:0" data-en="Places to review">أماكن محتاجة مراجعة</h3><div id="weakList"></div></div>
+<h3 data-en="Or choose a surah">أو اختار سورة</h3>
+<input id="search" type="search" placeholder="اكتب اسم السورة أو رقمها" data-en-ph="Type a surah name or number" autocomplete="off">
 <div class="list" id="list"></div>
 </section>
 
 <section class="view" id="v-find">
 <div class="card" style="text-align:center">
-<h2 style="margin:0 0 6px;font-size:22px">اقرأ أي آية بصوتك</h2>
-<p class="note" id="findT">دوس على المايك واقرأ آية أو اتنين، وإتقان هيعرف هي فين ويفتحهالك.</p>
-<button class="mic" id="findMic" disabled aria-label="ابدأ البحث بالصوت" style="margin:14px auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<h2 style="margin:0 0 6px;font-size:22px" data-en="Recite any ayah aloud">اقرأ أي آية بصوتك</h2>
+<p class="note" id="findT" data-en="Tap the mic and recite an ayah or two, and Itqan will find where it is and open it.">دوس على المايك واقرأ آية أو اتنين، وإتقان هيعرف هي فين ويفتحهالك.</p>
+<button class="mic" id="findMic" disabled aria-label="ابدأ البحث بالصوت" data-en-aria="Start voice search" style="margin:14px auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div id="findR"></div>
 </div>
 </section>
 <section class="view" id="v-read">
 <div class="range">
-<label for="fromSel">من آية</label><select id="fromSel"></select>
-<label for="toSel">لحد آية</label><select id="toSel"></select>
+<label for="fromSel" data-en="From ayah">من آية</label><select id="fromSel"></select>
+<label for="toSel" data-en="To ayah">لحد آية</label><select id="toSel"></select>
 </div>
-<div class="mushaf" id="mushaf"><div class="sname" id="sname"></div><div class="basmala" id="basmala"></div><div class="text" id="text"></div></div>
-<div class="legend"><span><i style="background:var(--ok)"></i>قريتها صح</span><span><i style="background:var(--err)"></i>غلط أو ناقصة (في اختبار الحفظ بتفضل مخفية)</span><span><i style="background:var(--warn)"></i>ملاحظة تجويد (تجريبي)</span></div>
+<div class="mushaf" id="mushaf" dir="rtl" lang="ar"><div class="sname" id="sname"></div><div class="basmala" id="basmala"></div><div class="text" id="text"></div></div>
+<div class="legend"><span><i style="background:var(--ok)"></i><b data-en="Read correctly" style="font-weight:inherit">قريتها صح</b></span><span><i style="background:var(--err)"></i><b data-en="Wrong or missing (stays hidden in the memorization test)" style="font-weight:inherit">غلط أو ناقصة (في اختبار الحفظ بتفضل مخفية)</b></span><span><i style="background:var(--warn)"></i><b data-en="Tajweed note (experimental)" style="font-weight:inherit">ملاحظة تجويد (تجريبي)</b></span></div>
 <div class="card sheet" id="sheet" hidden></div>
 <div class="dock"><div class="in">
-<button class="mic" id="mic" disabled aria-label="ابدأ التسجيل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="mic" id="mic" disabled aria-label="ابدأ التسجيل" data-en-aria="Start recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div class="st"><b id="stT">بيجهّز نموذج الصوت…</b><span id="stS">أول مرة بس، حوالي ٥٥ ميجا</span>
 <div class="meter"><i id="meter"></i></div></div>
-<button class="btn alt peek" id="peek" hidden aria-label="لمحة: اعرض الكلام المخفي وانت داير عليه">لمحة</button>
-<button class="upl" id="uplBtn">ارفع تسجيل</button>
+<button class="btn alt peek" id="peek" hidden aria-label="لمحة: اعرض الكلام المخفي وانت داير عليه" data-en-aria="Peek: show the hidden words while you hold it" data-en="Peek">لمحة</button>
+<button class="upl" id="uplBtn" data-en="Upload a recording">ارفع تسجيل</button>
 <input type="file" id="upl" accept="audio/*" hidden>
 </div></div>
 </section>
 </main>
 
-<div class="pop" id="pop" role="dialog" aria-live="polite"><button class="btn alt" id="popX">تمام</button><div class="q" id="popQ"></div><div id="popT"></div></div>
+<div class="pop" id="pop" role="dialog" aria-live="polite"><button class="btn alt" id="popX" data-en="OK">تمام</button><div class="q" id="popQ" dir="rtl" lang="ar"></div><div id="popT"></div></div>
 
-<footer><details><summary>عن إتقان</summary>
-<p>إتقان ببلاش ومن غير حساب. صوتك مش بيخرج من جهازك: التصحيح كله بيحصل جوه المتصفح، وتقدمك محفوظ على جهازك بس.</p>
-<p>المصحف برواية حفص بالرسم العثماني، نصه من مشروع موسوعة القرآن الكريم (QuranEnc) المأخوذ من مجمع الملك فهد لطباعة المصحف الشريف، ومتراجع حرف حرف على نص Tanzil. الخط: KFGQPC Uthmanic Script HAFS من مجمع الملك فهد، مجاني للاستخدام بشرط عدم البيع أو التعديل.</p>
-<p>ترتيب السطور والصفحات من بيانات quran-qcf4 (رخصة MIT). الرخص كلها في مجلد LICENSES.</p>
-<p>التصحيح بنموذج Tilawa v6 مفتوح المصدر (رخصة MIT)، ومرجعه الصوتي مبني على نص Tanzil (CC BY 3.0). ملاحظات النطق والتجويد تجريبية، وإتقان وسيلة مساعدة ومش بديل عن شيخ متقن.</p>
-</details></footer>
+<footer><details><summary data-en="About Itqan">عن إتقان</summary>
+<p data-en="Itqan is free and needs no account. Your voice never leaves your device: all the checking happens inside the browser, and your progress is saved only on your device.">إتقان ببلاش ومن غير حساب. صوتك مش بيخرج من جهازك: التصحيح كله بيحصل جوه المتصفح، وتقدمك محفوظ على جهازك بس.</p>
+<p data-en="The mushaf is in the Hafs narration in Uthmani script. Its text comes from the Encyclopedia of the Noble Quran project (QuranEnc), taken from the King Fahd Glorious Quran Printing Complex, and checked letter by letter against the Tanzil text. Font: KFGQPC Uthmanic Script HAFS from the King Fahd Complex, free to use on condition that it is not sold or modified.">المصحف برواية حفص بالرسم العثماني، نصه من مشروع موسوعة القرآن الكريم (QuranEnc) المأخوذ من مجمع الملك فهد لطباعة المصحف الشريف، ومتراجع حرف حرف على نص Tanzil. الخط: KFGQPC Uthmanic Script HAFS من مجمع الملك فهد، مجاني للاستخدام بشرط عدم البيع أو التعديل.</p>
+<p data-en="Line and page layout from quran-qcf4 data (MIT licence). All licences are in the LICENSES folder.">ترتيب السطور والصفحات من بيانات quran-qcf4 (رخصة MIT). الرخص كلها في مجلد LICENSES.</p>
+<p data-en="Correction uses the open-source Tilawa v6 model (MIT licence), and its sound reference is built on the Tanzil text (CC BY 3.0). Pronunciation and tajweed notes are experimental. Itqan is a helping tool and not a replacement for a qualified teacher.">التصحيح بنموذج Tilawa v6 مفتوح المصدر (رخصة MIT)، ومرجعه الصوتي مبني على نص Tanzil (CC BY 3.0). ملاحظات النطق والتجويد تجريبية، وإتقان وسيلة مساعدة ومش بديل عن شيخ متقن.</p>
+</details>
+<p class="sadaqa"><span lang="ar">صدقة جارية</span>·<span lang="en">Sadaqah Jariyah</span></p></footer>
 
 <script type="module" src="app.js"></script>
 </body>

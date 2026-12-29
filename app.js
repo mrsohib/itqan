@@ -2,6 +2,14 @@
 const $ = (id) => document.getElementById(id);
 const AR = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 const BASE = new URL("./", location.href).href;
+// ---------- اللغة: عربي أو إنجليزي (نص المصحف دايماً عربي) ----------
+let LANG = "ar";
+const EN = () => LANG === "en";
+const N = (n) => (EN() ? String(n) : AR(n));
+const SURAH_EN = ["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Taha", "Al-Anbya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shuraa", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadila", "Al-Hashr", "Al-Mumtahanah", "As-Saf", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duhaa", "Ash-Sharh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takathur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"];
+const SN = (i) => (EN() ? SURAH_EN[i - 1] : Q.surahs[i - 1].n);
+const SUR = (i) => (EN() ? "Surah " + SURAH_EN[i - 1] : "سورة " + Q.surahs[i - 1].n);
+const t = (ar, en) => (EN() ? en : ar);
 
 // ---------- التخزين على الجهاز ----------
 const KEY = "itqan.v1";
@@ -44,26 +52,26 @@ const BASMALA = () => Q.surahs[0].a[0];
 
 // ---------- الشاشة الرئيسية ----------
 function renderHome() {
-  const t = store.days[today()] || 0;
-  $("sToday").textContent = AR(t);
-  $("sStreak").textContent = AR(streak());
-  $("sTotal").textContent = AR(store.total);
-  $("wbar").style.width = Math.min(100, (t / store.goal) * 100) + "%";
-  const s = Q.surahs[store.last.s - 1];
-  $("wnext").textContent = t >= store.goal
-    ? `خلّصت وردك النهارده، ما شاء الله. تقدر تكمّل من سورة ${s.n} آية ${AR(store.last.a)}`
-    : `هتكمّل من سورة ${s.n}، آية ${AR(store.last.a)}، والباقي ${AR(store.goal - t)} آية`;
+  const td = store.days[today()] || 0;
+  $("sToday").textContent = N(td);
+  $("sStreak").textContent = N(streak());
+  $("sTotal").textContent = N(store.total);
+  $("wbar").style.width = Math.min(100, (td / store.goal) * 100) + "%";
+  const ls = store.last.s, la = store.last.a, left = store.goal - td;
+  $("wnext").textContent = td >= store.goal
+    ? t(`خلّصت وردك النهارده، ما شاء الله. تقدر تكمّل من سورة ${Q.surahs[ls - 1].n} آية ${AR(la)}`, `You finished today's portion, ma sha Allah. You can carry on from ${SUR(ls)}, ayah ${la}`)
+    : t(`هتكمّل من سورة ${Q.surahs[ls - 1].n}، آية ${AR(la)}، والباقي ${AR(left)} آية`, `You'll start from ${SUR(ls)}, ayah ${la}, with ${left} ${left === 1 ? "ayah" : "ayat"} to go`);
   const weak = Object.entries(store.log || {}).sort((x, y) => y[1] - x[1]).slice(0, 8);
   $("weak").hidden = !weak.length;
-  $("weakList").innerHTML = weak.map(([k, n]) => { const [ws, wa] = k.split(":").map(Number); return `<button data-s="${ws}" data-a="${wa}"><span>سورة ${esc(Q.surahs[ws - 1].n)}، آية ${AR(wa)}</span><span>${AR(n)} ${n === 1 ? "مرة" : "مرات"}</span></button>`; }).join("");
+  $("weakList").innerHTML = weak.map(([k, n]) => { const [ws, wa] = k.split(":").map(Number); return `<button data-s="${ws}" data-a="${wa}"><span>${esc(SUR(ws))}${t("، آية ", ", ayah ")}${N(wa)}</span><span>${N(n)} ${t(n === 1 ? "مرة" : "مرات", n === 1 ? "time" : "times")}</span></button>`; }).join("");
   $("mRead").setAttribute("aria-pressed", store.mode === "read");
   $("mTest").setAttribute("aria-pressed", store.mode === "test");
 }
 function renderList(f = "") {
-  const q = f.trim();
+  const q = f.trim(), ql = q.toLowerCase().replace(/[^a-z0-9]/g, "");
   $("list").innerHTML = Q.surahs.map((s, i) => ({ s, i }))
-    .filter(({ s, i }) => !q || s.n.includes(q) || String(i + 1) === q.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .map(({ s, i }) => `<button data-s="${i + 1}"><span class="num">${AR(i + 1)}</span><span>${esc(s.n)}<small>${AR(s.a.length)} آية · ${s.t === "meccan" ? "مكية" : "مدنية"}</small></span></button>`).join("");
+    .filter(({ s, i }) => !q || s.n.includes(q) || (ql && SURAH_EN[i].toLowerCase().replace(/[^a-z0-9]/g, "").includes(ql) && !/^\d+$/.test(ql)) || String(i + 1) === q.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .map(({ s, i }) => `<button data-s="${i + 1}"><span class="num">${N(i + 1)}</span><span>${esc(SN(i + 1))}${EN() ? ` <span class="arn" lang="ar">${esc(s.n)}</span>` : ""}<small>${N(s.a.length)} ${t("آية", "ayat")} · ${s.t === "meccan" ? t("مكية", "Meccan") : t("مدنية", "Medinan")}</small></span></button>`).join("");
 }
 
 // ---------- شاشة القراءة ----------
@@ -87,7 +95,7 @@ function openRead(s, from, count) {
 }
 function fillRange() {
   const n = Q.surahs[cur.s - 1].a.length;
-  const opts = (sel) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${AR(i + 1)}</option>`).join("");
+  const opts = (sel) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${N(i + 1)}</option>`).join("");
   $("fromSel").innerHTML = opts(cur.from);
   $("toSel").innerHTML = opts(cur.to);
 }
@@ -191,8 +199,10 @@ function finishDraw() {
 const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- أسماء الأخطاء ----------
-const MEMO = { wrong_word: "كلمة غلط", omitted_word: "كلمة ناقصة", added_word: "كلمة زيادة", skipped_passage: "جزء اتساب" };
-const PRON = {
+const MEMO_AR = { wrong_word: "كلمة غلط", omitted_word: "كلمة ناقصة", added_word: "كلمة زيادة", skipped_passage: "جزء اتساب" };
+const MEMO_EN = { wrong_word: "Wrong word", omitted_word: "Missed word", added_word: "Extra word", skipped_passage: "Skipped part" };
+const MEMO = MEMO_AR; // مفاتيح أنواع أخطاء الكلمات
+const PRON_AR = {
   short_vowel: "الحركة (فتحة أو ضمة أو كسرة)", long_vowel: "حرف المد", vowel_length: "طول الحركة",
   consonant_h_ha: "الهاء والحاء", consonant_ain_hamza: "العين والهمزة", consonant_sad_sin: "الصاد والسين",
   consonant_dad_dal: "الضاد والدال", consonant_ta_ta: "الطاء والتاء", consonant_qaf_kaf: "القاف والكاف",
@@ -200,11 +210,22 @@ const PRON = {
   consonant_kha_ha: "الخاء والحاء", consonant_shin_sin: "الشين والسين", consonant_other: "نطق حرف",
   missing_shadda: "الشدة", madd_natural: "المد", tafkheem: "التفخيم والترقيق", ghunna: "الغنة", qalqalah: "القلقلة",
 };
+const PRON_EN = {
+  short_vowel: "Short vowel (fatha, damma or kasra)", long_vowel: "Long vowel", vowel_length: "Vowel length",
+  consonant_h_ha: "Ha (ه) and Ha (ح)", consonant_ain_hamza: "Ain (ع) and Hamza (ء)", consonant_sad_sin: "Sad (ص) and Sin (س)",
+  consonant_dad_dal: "Dad (ض) and Dal (د)", consonant_ta_ta: "Ta (ط) and Ta (ت)", consonant_qaf_kaf: "Qaf (ق) and Kaf (ك)",
+  consonant_dhal_zay: "Dhal (ذ) and Zay (ز)", consonant_tha_sin: "Tha (ث) and Sin (س)", consonant_zha_dhal: "Zha (ظ) and Dhal (ذ)",
+  consonant_kha_ha: "Kha (خ) and Ha (ح)", consonant_shin_sin: "Shin (ش) and Sin (س)", consonant_other: "Letter sound",
+  missing_shadda: "Shadda", madd_natural: "Madd (elongation)", tafkheem: "Heavy and light letters", ghunna: "Ghunna (nasal sound)", qalqalah: "Qalqalah (echo)",
+};
 function describe(e) {
-  if (MEMO[e.errorClass]) return { tag: "e", label: MEMO[e.errorClass], txt: e.errorClass === "omitted_word" ? "الكلمة دي اتسابت." : e.errorClass === "added_word" ? "اتقال كلام زيادة عند الكلمة دي." : e.errorClass === "skipped_passage" ? "جزء من الآيات اتساب من هنا." : "الكلمة اتقرت بشكل مختلف عن المصحف." };
-  let txt = "راجع " + PRON[e.errorClass] + " في الكلمة دي.";
-  if (e.madd) txt = `المد هنا ${e.madd.direction === "short" ? "اتقصّر" : "اتطوّل"}: حوالي ${AR(Math.round(e.madd.held))} حركات، والمطلوب من ${AR(e.madd.expected.min)} لـ ${AR(e.madd.expected.max)}.`;
-  return { tag: "p", label: PRON[e.errorClass] || "نطق", txt: txt + " (ملاحظة تجريبية)" };
+  const c = e.errorClass;
+  if (MEMO[c]) return { tag: "e", label: t(MEMO_AR[c], MEMO_EN[c]), txt: c === "omitted_word" ? t("الكلمة دي اتسابت.", "This word was left out.") : c === "added_word" ? t("اتقال كلام زيادة عند الكلمة دي.", "Extra words were said at this word.") : c === "skipped_passage" ? t("جزء من الآيات اتساب من هنا.", "Part of the ayat was skipped from here.") : t("الكلمة اتقرت بشكل مختلف عن المصحف.", "This word was read differently from the mushaf.") };
+  const lab = t(PRON_AR[c], PRON_EN[c]);
+  let txt = t("راجع " + lab + " في الكلمة دي.", "Check the " + (lab || "pronunciation").toLowerCase() + " in this word.");
+  if (e.madd) { const h = Math.round(e.madd.held), a = e.madd.expected.min, b = e.madd.expected.max;
+    txt = t(`المد هنا ${e.madd.direction === "short" ? "اتقصّر" : "اتطوّل"}: حوالي ${AR(h)} حركات، والمطلوب من ${AR(a)} لـ ${AR(b)}.`, `The madd here was ${e.madd.direction === "short" ? "too short" : "too long"}: about ${h} counts, and it should be ${a} to ${b}.`); }
+  return { tag: "p", label: lab || t("نطق", "Pronunciation"), txt: txt + t(" (ملاحظة تجريبية)", " (experimental note)") };
 }
 
 // ---------- المحرك ----------
@@ -218,7 +239,7 @@ function ensureEngine() {
   if (engine) { readyUI(); return engineP; }
   if (engineP) return engineP;
   $("mic").disabled = true;
-  setStatus("بيجهّز نموذج الصوت…", "أول مرة بس، حوالي ٥٥ ميجا، وبعد كده بيفتح علطول");
+  setStatus(t("بيجهّز نموذج الصوت…", "Getting the voice model ready…"), t("أول مرة بس، حوالي ٥٥ ميجا، وبعد كده بيفتح علطول", "First time only, about 55 MB, then it opens right away"));
   engineP = (async () => {
     const T = await import(BASE + "engine.js");
     const refRes = await fetch(BASE + "tl/reference/ref-v6-45.json");
@@ -232,8 +253,8 @@ function ensureEngine() {
       threads: 1,
       telemetry: false,
       onProgress: (p) => {
-        if (p.stage === "model") setStatus("بيجهّز نموذج الصوت…", `${AR(Math.round(p.fraction * 100))}٪${p.fromCache ? " من الجهاز" : ""}`);
-        if (p.stage === "warmup") setStatus("خلاص تقريباً…", "بيسخّن النموذج");
+        if (p.stage === "model") setStatus(t("بيجهّز نموذج الصوت…", "Getting the voice model ready…"), EN() ? `${Math.round(p.fraction * 100)}%${p.fromCache ? " from this device" : ""}` : `${AR(Math.round(p.fraction * 100))}٪${p.fromCache ? " من الجهاز" : ""}`);
+        if (p.stage === "warmup") setStatus(t("خلاص تقريباً…", "Almost there…"), t("بيسخّن النموذج", "Warming up the model"));
       },
     });
     window.__itqanEngine = engine.model;
@@ -242,19 +263,19 @@ function ensureEngine() {
     engineP = null;
     console.error(e);
     const m = String((e && (e.cause?.message || e.message)) || e);
-    const why = /fetch|network|Failed to load|HTTP|404|403/i.test(m) ? "ملفات النموذج ما اتحمّلتش، اتأكد من النت وافتح الصفحة تاني"
-      : /memory|Memory|allocation/i.test(m) ? "الجهاز مفيهوش ذاكرة فاضية كفاية، اقفل تابات تانية وجرّب تاني"
-      : /WebAssembly|wasm/i.test(m) ? "المتصفح مش قادر يشغّل النموذج، جرّب كروم أو إيدج حديث"
-      : "حصلت مشكلة وهو بيشغّل النموذج";
-    setStatus("النموذج ما اشتغلش على الجهاز ده", why + " · " + m.slice(0, 140));
+    const why = /fetch|network|Failed to load|HTTP|404|403/i.test(m) ? t("ملفات النموذج ما اتحمّلتش، اتأكد من النت وافتح الصفحة تاني", "The model files didn't load. Check your internet and open the page again")
+      : /memory|Memory|allocation/i.test(m) ? t("الجهاز مفيهوش ذاكرة فاضية كفاية، اقفل تابات تانية وجرّب تاني", "Not enough free memory. Close other tabs and try again")
+      : /WebAssembly|wasm/i.test(m) ? t("المتصفح مش قادر يشغّل النموذج، جرّب كروم أو إيدج حديث", "This browser can't run the model. Try an up-to-date Chrome or Edge")
+      : t("حصلت مشكلة وهو بيشغّل النموذج", "Something went wrong while starting the model");
+    setStatus(t("النموذج ما اشتغلش على الجهاز ده", "The model didn't start on this device"), why + " · " + m.slice(0, 140));
   });
   return engineP;
 }
 function readyUI() {
   $("mic").disabled = false; $("findMic").disabled = false;
-  if ($("v-find").classList.contains("on")) { $("findT").textContent = "دوس على المايك واقرأ آية أو اتنين، وإتقان هيعرف هي فين ويفتحهالك."; return; }
+  if ($("v-find").classList.contains("on")) { $("findT").textContent = t("دوس على المايك واقرأ آية أو اتنين، وإتقان هيعرف هي فين ويفتحهالك.", "Tap the mic and recite an ayah or two, and Itqan will find where it is and open it."); return; }
   $("peek").hidden = store.mode !== "test";
-  setStatus("دوس على المايك وابدأ القراءة", store.mode === "test" ? "الآيات مخفية، وكل كلمة تقولها صح هتظهر بالأخضر، والغلط هيفضل مخفي" : "اقرأ من أول الآية اللي قدامك");
+  setStatus(t("دوس على المايك وابدأ القراءة", "Tap the mic and start reciting"), store.mode === "test" ? t("الآيات مخفية، وكل كلمة تقولها صح هتظهر بالأخضر، والغلط هيفضل مخفي", "The ayat are hidden. Each word you say correctly shows in green, and mistakes stay hidden") : t("اقرأ من أول الآية اللي قدامك", "Recite from the start of the ayah in front of you"));
 }
 
 function startSession() {
@@ -316,36 +337,36 @@ async function toggleMic() {
   try {
     mic = await engine.listen(session, { prepared, vad: false, onLevel: (db) => { $("meter").style.width = Math.max(0, Math.min(100, (db + 60) * 2)) + "%"; } });
   } catch (err) { mic = null; session.dispose(); return micFail(err); }
-  $("mic").classList.add("live"); $("mic").setAttribute("aria-label", "وقّف التسجيل");
-  setStatus("بيسمعك…", "دوس تاني لما تخلص");
+  $("mic").classList.add("live"); $("mic").setAttribute("aria-label", t("وقّف التسجيل", "Stop recording"));
+  setStatus(t("بيسمعك…", "Listening…"), t("دوس تاني لما تخلص", "Tap again when you finish"));
 }
 function micFail() {
-  setStatus("المايك مش متاح هنا", "اسمح للمتصفح يستخدم المايك، أو دوس «ارفع تسجيل» وارفع تسجيل صوتك");
+  setStatus(t("المايك مش متاح هنا", "The microphone isn't available here"), t("اسمح للمتصفح يستخدم المايك، أو دوس «ارفع تسجيل» وارفع تسجيل صوتك", "Allow the browser to use the mic, or tap \"Upload a recording\" and upload your voice"));
 }
 async function stopMic() {
   const m = mic; mic = null;
-  $("mic").classList.remove("live"); $("mic").setAttribute("aria-label", "ابدأ التسجيل");
+  $("mic").classList.remove("live"); $("mic").setAttribute("aria-label", t("ابدأ التسجيل", "Start recording"));
   $("meter").style.width = "0";
-  setStatus("بيراجع آخر كلمة…", "");
+  setStatus(t("بيراجع آخر كلمة…", "Checking the last word…"), "");
   try { await m.stop(); } catch {}
   finish();
 }
 async function fromFile(file) {
   if (!engine || !file) return;
   // الملف بيتقري جوه الجهاز بس: نقبل ملفات الصوت لحد ٦٠ ميجا و٢٠ دقيقة
-  if (!/^audio\//.test(file.type || "audio/") || file.size > 60 * 1024 * 1024) return setStatus("الملف ده مش مناسب", "ارفع ملف صوت أصغر من ٦٠ ميجا");
-  setStatus("بيسمع التسجيل…", "");
+  if (!/^audio\//.test(file.type || "audio/") || file.size > 60 * 1024 * 1024) return setStatus(t("الملف ده مش مناسب", "This file won't work"), t("ارفع ملف صوت أصغر من ٦٠ ميجا", "Upload an audio file under 60 MB"));
+  setStatus(t("بيسمع التسجيل…", "Listening to the recording…"), "");
   try {
     const buf = await file.arrayBuffer();
     const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 16000, 16000);
     const audio = await ctx.decodeAudioData(buf);
-    if (audio.duration > 20 * 60) return setStatus("التسجيل طويل أوي", "ارفع تسجيل أقل من ٢٠ دقيقة");
+    if (audio.duration > 20 * 60) return setStatus(t("التسجيل طويل أوي", "The recording is too long"), t("ارفع تسجيل أقل من ٢٠ دقيقة", "Upload a recording under 20 minutes"));
     const ch = audio.getChannelData(0);
     startSession();
     for (let i = 0; i < ch.length; i += audio.sampleRate) session.pushAudio(ch.slice(i, i + audio.sampleRate), audio.sampleRate);
     await session.end();
     finish();
-  } catch (e) { console.error(e); setStatus("مش قادر أقرأ التسجيل ده", "جرّب ملف صوت تاني (mp3 أو wav أو m4a)"); }
+  } catch (e) { console.error(e); setStatus(t("مش قادر أقرأ التسجيل ده", "I can't read this recording"), t("جرّب ملف صوت تاني (mp3 أو wav أو m4a)", "Try another audio file (mp3, wav or m4a)")); }
 }
 
 function finish() {
@@ -376,16 +397,16 @@ function finish() {
     save();
   }
   const memo = list.filter((e) => MEMO[e.errorClass]), pron = list.filter((e) => !MEMO[e.errorClass]);
-  const head = done === 0 ? "ما اتسمعش آيات كاملة"
-    : memo.length === 0 ? `قريت ${AR(done)} آية من غير أخطاء في الكلمات، بارك الله فيك`
-    : `قريت ${AR(done)} آية، وفيه ${AR(memo.length)} ${memo.length === 1 ? "غلطة" : "أخطاء"} في الكلمات`;
+  const head = done === 0 ? t("ما اتسمعش آيات كاملة", "No complete ayat were heard")
+    : memo.length === 0 ? t(`قريت ${AR(done)} آية من غير أخطاء في الكلمات، بارك الله فيك`, `You recited ${done} ${done === 1 ? "ayah" : "ayat"} with no word mistakes, barak Allahu feek`)
+    : t(`قريت ${AR(done)} آية، وفيه ${AR(memo.length)} ${memo.length === 1 ? "غلطة" : "أخطاء"} في الكلمات`, `You recited ${done} ${done === 1 ? "ayah" : "ayat"}, with ${memo.length} word ${memo.length === 1 ? "mistake" : "mistakes"}`);
   const items = list.map((e) => {
     const d = describe(e);
     const w = kIdx(e.location.surah, e.location.ayah, e.location.word).map((k) => Q.surahs[e.location.surah - 1].a[e.location.ayah - 1].split(" ")[k] || "").join(" ");
-    return `<li><span class="q">${esc(w)}</span><span class="tag ${d.tag}">${d.tag === "e" ? d.label : d.label + " · تجريبي"}</span><span>آية ${AR(e.location.ayah)}</span></li>`;
+    return `<li><span class="q">${esc(w)}</span><span class="tag ${d.tag}">${d.tag === "e" ? d.label : d.label + t(" · تجريبي", " · experimental")}</span><span>${t("آية", "Ayah")} ${N(e.location.ayah)}</span></li>`;
   }).join("");
-  $("sheet").innerHTML = `<h2>${head}</h2>${pron.length ? `<p class="note">${AR(pron.length)} ملاحظة نطق وتجويد تجريبية، دوس على أي كلمة متعلّم عليها تعرف السبب.</p>` : ""}<ul>${items}</ul>
-  <div class="acts"><button class="btn main" id="again" style="width:auto">أعد نفس الآيات</button>${cur.to < Q.surahs[cur.s - 1].a.length ? `<button class="btn alt" id="nextB">الآيات اللي بعدها</button>` : ""}<button class="btn alt" id="homeB">الرئيسية</button></div>`;
+  $("sheet").innerHTML = `<h2>${head}</h2>${pron.length ? `<p class="note">${t(`${AR(pron.length)} ملاحظة نطق وتجويد تجريبية، دوس على أي كلمة متعلّم عليها تعرف السبب.`, `${pron.length} experimental pronunciation and tajweed ${pron.length === 1 ? "note" : "notes"}. Tap any marked word to see why.`)}</p>` : ""}<ul>${items}</ul>
+  <div class="acts"><button class="btn main" id="again" style="width:auto">${t("أعد نفس الآيات", "Repeat the same ayat")}</button>${cur.to < Q.surahs[cur.s - 1].a.length ? `<button class="btn alt" id="nextB">${t("الآيات اللي بعدها", "Next ayat")}</button>` : ""}<button class="btn alt" id="homeB">${t("الرئيسية", "Home")}</button></div>`;
   $("sheet").hidden = false;
   $("sheet").scrollIntoView({ behavior: "smooth", block: "nearest" });
   $("again").onclick = () => { drawText(); readyUI(); };
@@ -401,7 +422,7 @@ async function toggleFind() {
   if (findMic) return stopFind();
   if (!engine) return;
   const T = await import(BASE + "engine.js");
-  let prepared; try { prepared = T.prepareMicrophone(); } catch { $("findT").textContent = "المايك مش متاح هنا"; return; }
+  let prepared; try { prepared = T.prepareMicrophone(); } catch { $("findT").textContent = t("المايك مش متاح هنا", "The microphone isn't available here"); return; }
   found = null; $("findR").innerHTML = "";
   findSes = engine.startFreeRecitation();
   findSes.subscribe((e) => {
@@ -410,25 +431,45 @@ async function toggleFind() {
     if (c && c.confidence >= 0.7) { found = c.span.start; stopFind(); }
   });
   try { findMic = await engine.listen(findSes, { prepared }); }
-  catch { findMic = null; findSes.dispose(); $("findT").textContent = "المايك مش متاح هنا، اسمح للمتصفح يستخدمه"; return; }
-  $("findMic").classList.add("live"); $("findT").textContent = "بيسمعك… اقرأ آية أو اتنين";
+  catch { findMic = null; findSes.dispose(); $("findT").textContent = t("المايك مش متاح هنا، اسمح للمتصفح يستخدمه", "The microphone isn't available here. Allow the browser to use it"); return; }
+  $("findMic").classList.add("live"); $("findT").textContent = t("بيسمعك… اقرأ آية أو اتنين", "Listening… recite an ayah or two");
 }
 async function stopFind() {
   const m = findMic; findMic = null; $("findMic").classList.remove("live");
   try { await m?.stop(); } catch {}
   if (found) {
-    const S = Q.surahs[found.surah - 1];
-    $("findT").textContent = "لقيتها:";
-    $("findR").innerHTML = `<button class="btn main" id="openFound">سورة ${esc(S.n)}، آية ${AR(found.ayah)}</button>`;
+    $("findT").textContent = t("لقيتها:", "Found it:");
+    $("findR").innerHTML = `<button class="btn main" id="openFound">${esc(SUR(found.surah))}${t("، آية ", ", ayah ")}${N(found.ayah)}</button>`;
     const f = found; $("openFound").onclick = () => openRead(f.surah, f.ayah);
-  } else $("findT").textContent = "ملقتهاش، جرّب تقرأ آية أطول بصوت واضح";
+  } else $("findT").textContent = t("ملقتهاش، جرّب تقرأ آية أطول بصوت واضح", "I couldn't find it. Try a longer ayah in a clear voice");
+}
+
+// ---------- تغيير لغة الواجهة ----------
+function applyLang(l) {
+  LANG = l === "en" ? "en" : "ar";
+  const h = document.documentElement; h.lang = LANG; h.dir = EN() ? "ltr" : "rtl";
+  document.querySelectorAll("[data-en]").forEach((el) => {
+    if (el.dataset.ar === undefined) el.dataset.ar = el.innerHTML;
+    el.innerHTML = EN() ? el.dataset.en : el.dataset.ar;
+  });
+  document.querySelectorAll("[data-en-ph]").forEach((el) => { if (el.dataset.arPh === undefined) el.dataset.arPh = el.placeholder; el.placeholder = EN() ? el.dataset.enPh : el.dataset.arPh; });
+  document.querySelectorAll("[data-en-aria]").forEach((el) => { if (el.dataset.arAria === undefined) el.dataset.arAria = el.getAttribute("aria-label"); el.setAttribute("aria-label", EN() ? el.dataset.enAria : el.dataset.arAria); });
+  document.querySelectorAll("[data-en-label]").forEach((el) => { if (el.dataset.arLabel === undefined) el.dataset.arLabel = el.label; el.label = EN() ? el.dataset.enLabel : el.dataset.arLabel; });
+  $("goalSel").innerHTML = [3, 5, 7, 10, 15, 20, 30, 50].map((n) => `<option value="${n}">${N(n)}</option>`).join("");
+  $("goalSel").value = String(store.goal);
+  $("langBtn").textContent = EN() ? "عربي" : "English";
+  $("langBtn").setAttribute("aria-label", EN() ? "غيّر اللغة للعربي" : "Switch to English");
+  document.title = t("إتقان", "Itqan");
+  subText();
 }
 
 // ---------- التنقل ----------
+let curView = "home";
+function subText() { const v = curView; $("sub").textContent = v === "home" ? t("اقرأ بصوتك، وإتقان يتابعك كلمة كلمة", "Recite aloud, and Itqan follows you word by word") : v === "find" ? t("دوّر على آية بصوتك", "Find an ayah by voice") : store.mode === "test" ? t("اختبار حفظ", "Memorization test") : t("قراءة وتصحيح", "Read and correct"); }
 function show(v) {
   document.querySelectorAll(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
   $("back").hidden = v === "home";
-  $("sub").textContent = v === "home" ? "اقرأ بصوتك، وإتقان يتابعك كلمة كلمة" : v === "find" ? "دوّر على آية بصوتك" : store.mode === "test" ? "اختبار حفظ" : "قراءة وتصحيح";
+  curView = v; subText();
   if (v === "home") { if (mic) stopMic(); if (findMic) stopFind(); renderHome(); }
   window.scrollTo(0, 0);
   if (v === "read") requestAnimationFrame(fitPages);
@@ -440,7 +481,13 @@ function show(v) {
   if (!LOOKS.includes(store.look || "")) store.look = "";
   applyLook(store.look); $("lookSel").value = store.look || "";
   $("lookSel").onchange = (e) => { store.look = LOOKS.includes(e.target.value) ? e.target.value : ""; applyLook(store.look); save(); if ($("v-read").classList.contains("on") && !mic) drawText(); };
-  $("goalSel").innerHTML = [3, 5, 7, 10, 15, 20, 30, 50].map((n) => `<option value="${n}">${AR(n)}</option>`).join("");
+  applyLang(store.lang === "en" ? "en" : "ar");
+  $("langBtn").onclick = () => {
+    store.lang = EN() ? "ar" : "en"; save(); applyLang(store.lang);
+    if (!Q) return;
+    renderHome(); renderList($("search").value);
+    if ($("v-read").classList.contains("on")) { fillRange(); if (!mic) { const hadSheet = !$("sheet").hidden; drawText(); if (engine) readyUI(); if (hadSheet) $("sheet").hidden = true; } }
+  };
   $("goalSel").value = String(store.goal);
   $("goalSel").onchange = (e) => { store.goal = +e.target.value; save(); renderHome(); };
   $("mRead").onclick = () => { store.mode = "read"; save(); renderHome(); };
@@ -475,5 +522,5 @@ function show(v) {
     $("pop").classList.add("on");
   };
   $("popX").onclick = () => $("pop").classList.remove("on");
-  loadQuran().then(() => { renderHome(); renderList(); }).catch(() => { $("wnext").textContent = "المصحف ما اتحمّلش، افتح الصفحة تاني"; });
+  loadQuran().then(() => { renderHome(); renderList(); }).catch(() => { $("wnext").textContent = t("المصحف ما اتحمّلش، افتح الصفحة تاني", "The mushaf didn't load. Open the page again"); });
 }
